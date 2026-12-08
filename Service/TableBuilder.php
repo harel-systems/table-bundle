@@ -726,7 +726,10 @@ class TableBuilder
         
         $writer->openToFile($file);
         
-        $this->sortQueryBuilder($queryBuilder, $pagination);
+        if($this->params['pagination']) {
+            // Do not sort query when pagination is managed client-side
+            $this->sortQueryBuilder($queryBuilder, $pagination);
+        }
         
         $columns = $this->getExportColumns($pagination);
         
