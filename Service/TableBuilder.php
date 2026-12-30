@@ -23,6 +23,7 @@ use OpenSpout\Writer\CSV\Options as CSVOptions;
 use OpenSpout\Writer\XLSX\Writer as XLSXWriter;
 use OpenSpout\Writer\ODS\Writer as ODSWriter;
 use OpenSpout\Writer\CSV\Writer as CSVWriter;
+use Symfony\Component\DependencyInjection\Attribute\AutowireLocator;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\OptionsResolver\OptionsResolver;

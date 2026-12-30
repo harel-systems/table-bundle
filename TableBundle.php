@@ -11,21 +11,35 @@
 
 namespace Harel\TableBundle;
 
-use Harel\TableBundle\DependencyInjection\HarelTableExtension;
-use Symfony\Component\DependencyInjection\Extension\ExtensionInterface;
-use Symfony\Component\HttpKernel\Bundle\Bundle;
+use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
+use Harel\TableBundle\Column\EntityColumn;
+use Harel\TableBundle\Service\Table;
+use Harel\TableBundle\Service\TableBuilder;
+use function Symfony\Component\DependencyInjection\Loader\Configurator\service;
+use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_locator;
 
 /**
  * @author Maxime Corteel <maxime.corteel@harelsystems.com>
  */
-class TableBundle extends Bundle
+class TableBundle extends AbstractBundle
 {
-    /**
-     * FIXME This class should be loaded automatically, but it doesn't work
-     * @see https://symfony.com/doc/4.4/bundles/extension.html
-     */
-    public function getContainerExtension(): ?ExtensionInterface
+	public function loadExtension(array $config, ContainerConfigurator $container, ContainerBuilder $builder): void
     {
-        return new HarelTableExtension();
+        $container->services()
+            ->set('harel_table.column.entity', EntityColumn::class)
+				->arg(0, service('doctrine.orm.entity_manager'))
+				->arg(1, service(EventDispatcherInterface::class))
+				->arg(2, service('translator'))
+				->tag('table.column', array('key' => EntityColumn::class))
+            ->set('harel_table.table_builder', TableBuilder::class)
+				->arg(0, service('doctrine.orm.entity_manager'))
+				->arg(1, tagged_locator('table.column', 'key'))
+				->arg(2, tagged_locator('table.filter', 'key'))
+            ->set('harel_table.table', Table::class)
+				->call('setTableBuilder', [service('doctrine.orm.entity_manager')])
+        ;
     }
 }
